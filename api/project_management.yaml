@@ -883,10 +883,8 @@ paths:
                   default: keyword_search
                   description: Type of search to perform.
                 connection_ids:
-                  type: array
-                  items:
-                    type: integer
-                  description: Connection IDs to search (required if extra_sources is empty).
+                  type: string
+                  description: Comma-separated connection IDs to search (required if extra_sources is empty).
                 extra_sources:
                   type: array
                   items:
@@ -901,7 +899,7 @@ paths:
             example:
               query: "login issue"
               search_type: keyword_search
-              connection_ids: [1, 3, 7]
+              connection_ids: "1,3,7"
       responses:
         '200':
           description: OK
@@ -984,10 +982,8 @@ paths:
                   default: keyword_search
                   description: Type of search to perform.
                 connection_ids:
-                  type: array
-                  items:
-                    type: integer
-                  description: Connection IDs to search (required if extra_sources is empty).
+                  type: string
+                  description: Comma-separated connection IDs to search (required if extra_sources is empty).
                 extra_sources:
                   type: array
                   items:
@@ -1002,7 +998,7 @@ paths:
             example:
               query: "login issue"
               search_type: keyword_search
-              connection_ids: [1, 3, 7]
+              connection_ids: "1,3,7"
       responses:
         '200':
           description: OK
