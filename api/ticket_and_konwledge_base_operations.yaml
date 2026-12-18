@@ -906,7 +906,7 @@ paths:
                       "abc123:row001": "Related Issue #1",
                       "def456:row002": "Related Document"
                   }
-              }
+                }
         '400':
           description: Bad Request
           content:
@@ -1492,7 +1492,7 @@ paths:
                           "data": null
                       }
                   ]
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -1610,7 +1610,7 @@ paths:
                           }
                       ]
                   }
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -1821,7 +1821,7 @@ paths:
                           "tickets_count": 1
                       }
                   ]
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -1873,7 +1873,7 @@ paths:
                       "color": "#DEF7C4",
                       "text_color": "#212529"
                   }
-              }
+                }
         '400':
           description: Bad Request - type already exists
         '403':
@@ -2199,7 +2199,7 @@ paths:
                         "base_id": "c7724907-5aa0-4f85-b909-8260ec1b8cfe"
                     }
                 ]
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -2333,7 +2333,7 @@ paths:
                           "0015"
                       ]
                   }
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -2390,7 +2390,7 @@ paths:
                       "color": "#DC82D2",
                       "text_color": "#FFFFFF"
                   }
-              }
+                }
         '400':
           description: Bad Request - substate already exists
         '403':
@@ -2656,7 +2656,7 @@ paths:
                           "type": "view"
                       }
                   ]
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -2737,7 +2737,7 @@ paths:
                       "hidden_columns": [],
                       "type": "table"
                   }
-              }
+                }
         '400':
           description: Bad Request
         '403':
@@ -2950,7 +2950,7 @@ paths:
                           "type": "view"
                       }
                   ]
-              }
+                }
         '400':
           description: Bad Request
         '403':
@@ -3030,7 +3030,7 @@ paths:
                       "hidden_columns": [],
                       "type": "table"
                   }
-              }
+                }
         '400':
           description: Bad Request
         '403':
@@ -3140,7 +3140,7 @@ paths:
                     "data": null
                   }
                 ]
-              }
+                }
         '400':
           description: Bad Request
           content:
@@ -3208,7 +3208,7 @@ paths:
                   "modified_time": "2025-12-15T03:22:52.408259+00:00",
                   "_pk": 5
                 }
-              }
+                }
         '400':
           description: Bad Request
 
@@ -3606,7 +3606,7 @@ paths:
                     "type": "view"
                   }
                 ]
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -3662,7 +3662,7 @@ paths:
                   "hidden_columns": [],
                   "type": "table"
                 }
-              }
+                }
         '400':
           description: Bad Request
         '403':
@@ -3705,7 +3705,7 @@ paths:
                   "groupbys": [],
                   "hidden_columns": []
                 }
-              }
+                }
         '403':
           description: Permission denied
         '404':
@@ -3887,7 +3887,7 @@ paths:
                   "hidden_columns": [],
                   "type": "table"
                 }
-              }
+                }
         '400':
           description: Bad Request
         '403':
