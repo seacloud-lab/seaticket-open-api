@@ -29,7 +29,7 @@ components:
     ProjectAPITokenAuth:
       type: http
       scheme: bearer
-      description: Project API Token authentication (for via-project-token endpoints).
+      description: Project API Token authentication for project-scoped search.
 
   parameters:
     workspace_id:
@@ -843,7 +843,7 @@ paths:
           description: Internal Server Error
 
   # ─── Search ────────────────────────────────────────────────────
-  /api/v1/search/:
+  /api/v1/projects/{project_uuid}/search/:
     post:
       tags:
         - Search
@@ -851,9 +851,12 @@ paths:
       description: |-
         Performs keyword or semantic search across all connected data sources
         (tickets, knowledge base, sites, seafile files) within a project.
+        This replaces `POST /api/v1/search/`. Pass `project_uuid` in the path
+        instead of the request body. `workspace_id` is no longer needed.
       security:
         - AccountTokenAuth: []
       parameters:
+        - $ref: '#/components/parameters/project_uuid'
         - name: count
           in: query
           description: Maximum number of results to return (default 20).
@@ -867,16 +870,8 @@ paths:
             schema:
               type: object
               required:
-                - project_uuid
-                - workspace_id
                 - query
               properties:
-                project_uuid:
-                  type: string
-                  description: Project UUID.
-                workspace_id:
-                  type: integer
-                  description: Workspace ID that owns the project.
                 query:
                   type: string
                   description: Search query string.
@@ -888,10 +883,8 @@ paths:
                   default: keyword_search
                   description: Type of search to perform.
                 connection_ids:
-                  type: array
-                  items:
-                    type: integer
-                  description: Connection IDs to search (required if extra_sources is empty).
+                  type: string
+                  description: Comma-separated connection IDs to search (required if extra_sources is empty).
                 extra_sources:
                   type: array
                   items:
@@ -904,11 +897,9 @@ paths:
                   type: string
                   description: End of time range filter (ISO 8601).
             example:
-              project_uuid: "550e8400-e29b-41d4-a716-446655440000"
-              workspace_id: 12
               query: "login issue"
               search_type: keyword_search
-              connection_ids: [1, 3, 7]
+              connection_ids: "1,3,7"
       responses:
         '200':
           description: OK
@@ -951,9 +942,9 @@ paths:
         '403':
           description: Permission denied
         '404':
-          description: Workspace or project not found
+          description: Project not found
 
-  /api/v1/via-project-token/search/:
+  /api/v1/project/search/:
     post:
       tags:
         - Search
@@ -961,6 +952,7 @@ paths:
       description: |-
         Performs keyword or semantic search using a Project API Token for
         authentication. The token identifies the project context.
+        This replaces `POST /api/v1/via-project-token/search/`.
       security:
         - ProjectAPITokenAuth: []
       parameters:
@@ -990,10 +982,8 @@ paths:
                   default: keyword_search
                   description: Type of search to perform.
                 connection_ids:
-                  type: array
-                  items:
-                    type: integer
-                  description: Connection IDs to search (required if extra_sources is empty).
+                  type: string
+                  description: Comma-separated connection IDs to search (required if extra_sources is empty).
                 extra_sources:
                   type: array
                   items:
@@ -1008,7 +998,7 @@ paths:
             example:
               query: "login issue"
               search_type: keyword_search
-              connection_ids: [1, 3, 7]
+              connection_ids: "1,3,7"
       responses:
         '200':
           description: OK

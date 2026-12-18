@@ -41,6 +41,26 @@ components:
       required: true
       schema:
         type: integer
+    connection_id:
+      name: connection_id
+      in: query
+      description: The connection ID. Use this instead of `name` and `type`, not together with them.
+      schema:
+        type: integer
+        minimum: 1
+      example: 83
+    connection_name:
+      name: name
+      in: query
+      description: The connection name. Required with `type` if `connection_id` is omitted.
+      schema:
+        type: string
+    connection_type:
+      name: type
+      in: query
+      description: The connection type (e.g., `github_issue`, `discourse_forum`, `site`). Required with `name` if `connection_id` is omitted.
+      schema:
+        type: string
     view_id:
       name: view_id
       in: query
@@ -191,18 +211,26 @@ components:
         content_vector_indexed_at: ''
         content_vector_status: ''
     ProjectConnectionRow:
-      oneOf:
-        - type: object
-          additionalProperties: true
-        - type: array
+      type: object
+      additionalProperties: true
+      description: Connection row detail. Fields vary by connection type.
+      properties:
+        comments:
+          type: array
+          description: Comments on a GitHub issue.
           items:
             type: object
-      description: Connection row detail returned by token row-detail endpoint. Discourse and GitHub replies return a list, while Site returns an object.
-      example:
-        _pk: 1
-        title: Issue title
-        content: Issue body
-        linked_ticket: 42
+        replies:
+          type: array
+          description: Posts in a Discourse topic.
+          items:
+            type: object
+        url:
+          type: string
+          description: Stored page URL for a Site record.
+        content:
+          type: string
+          description: Stored record content, such as the page text for a Site record.
 
 paths:
   /api/v1/project/{project_uuid}/api-tokens/:
@@ -374,22 +402,16 @@ paths:
       tags:
         - API tokens
       summary: Get connection records by API token
-      description: Retrieves paginated records from a specific connection view using the project API token for authentication. You must provide the connection `name`, `type`, and a valid `view_id`.
+      description: |-
+        Retrieves paginated records from a view of an active, non-deleted
+        connection in the token's project. Supply either `connection_id` or
+        both `name` and `type`. A valid `view_id` is required in either case.
       security:
         - ProjectAPITokenAuth: []
       parameters:
-        - name: name
-          in: query
-          description: The name of the connection.
-          required: true
-          schema:
-            type: string
-        - name: type
-          in: query
-          description: The connection type (e.g., github_issue, discourse_forum, email).
-          required: true
-          schema:
-            type: string
+        - $ref: '#/components/parameters/connection_id'
+        - $ref: '#/components/parameters/connection_name'
+        - $ref: '#/components/parameters/connection_type'
         - $ref: '#/components/parameters/view_id'
         - $ref: '#/components/parameters/start'
         - $ref: '#/components/parameters/limit'
@@ -425,34 +447,37 @@ paths:
       tags:
         - API tokens
       summary: Get single row details by API token
-      description: Retrieves the full details of a single record/row from a connection, identified by `_pk` (for GitHub or Discourse) or `url` (for Site connection). Authenticated using the project API token.
+      description: |-
+        Retrieves details for a record in an active, non-deleted connection
+        in the token's project. Supply either `connection_id` or both `name`
+        and `type`, plus exactly one of `record_id` and `_pk`.
+
+        To open a search hit from a connection, use its `connection_id` and
+        pass its `_id` as `record_id`.
+
+        Site clients that previously sent only `url` to identify the record
+        must now send a record ID. For example, call
+        `GET /api/v1/project/connection-row-details/?connection_id=83&record_id=9601`.
+        The response includes the stored URL and page content under `row_details`.
       security:
         - ProjectAPITokenAuth: []
       parameters:
-        - name: name
+        - $ref: '#/components/parameters/connection_id'
+        - $ref: '#/components/parameters/connection_name'
+        - $ref: '#/components/parameters/connection_type'
+        - name: record_id
           in: query
-          description: The name of the connection.
-          required: true
-          schema:
-            type: string
-        - name: type
-          in: query
-          description: The connection type (e.g., github_issue, discourse_forum, site).
-          required: true
-          schema:
-            type: string
-        - name: _pk
-          in: query
-          description: The primary key of the record (required for github_issue and discourse_forum connections).
-          required: false
+          description: The primary key of the record. Required if `_pk` is omitted.
           schema:
             type: integer
-        - name: url
+            minimum: 1
+          example: 9601
+        - name: _pk
           in: query
-          description: The URL of the record (required for site connections).
-          required: false
+          description: Alias for `record_id`. Required if `record_id` is omitted.
           schema:
-            type: string
+            type: integer
+            minimum: 1
       responses:
         '200':
           description: OK
@@ -463,14 +488,41 @@ paths:
                 properties:
                   row_details:
                     $ref: '#/components/schemas/ProjectConnectionRow'
-              example:
-                row_details:
-                  _pk: 1
-                  title: Issue title
-                  content: Issue body
-                  linked_ticket: 42
+              examples:
+                github_issue:
+                  summary: GitHub issue with comments
+                  value:
+                    row_details:
+                      _pk: 12
+                      title: Login fails after resetting a password
+                      content: The login form returns an error.
+                      state: open
+                      comments:
+                        - author: octocat
+                          content: I can reproduce this issue.
+                          created_time: '2026-05-27T10:00:00Z'
+                          comment_id: 1234
+                discourse_forum:
+                  summary: Discourse topic with replies
+                  value:
+                    row_details:
+                      title: How do I configure project search?
+                      topic_id: 42
+                      replies:
+                        - author: alice
+                          content: Start by connecting a data source.
+                          modified_time: '2026-05-27T10:15:00Z'
+                          post_number: 1
+                site:
+                  summary: Site record details
+                  value:
+                    row_details:
+                      _pk: 9601
+                      title: Developer Guide
+                      url: https://example.com/docs
+                      content: Welcome to the developer guide.
         '400':
-          description: Bad Request
+          description: Invalid connection or record parameters, or unsupported connection type. A URL alone does not identify a Site record.
         '403':
           description: Permission denied or invalid API token
         '404':
